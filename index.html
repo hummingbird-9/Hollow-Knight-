@@ -35,14 +35,14 @@
     #loading-hint.hidden{opacity:0;pointer-events:none}
     .import-save-button{position:fixed;right:16px;top:16px;z-index:9000;padding:8px 13px;border:1px solid #77717c;background:rgba(14,14,19,.9);color:#e7e0d5;font:11px "Courier New",monospace;letter-spacing:.06em;cursor:pointer}
     .import-save-button:hover{background:#292832;border-color:#9bb2c4;color:#fff}
-    #terminal{display:none;position:fixed;z-index:10000;top:26px;left:26px;width:min(600px,calc(100vw - 36px));height:min(360px,calc(100vh - 52px));min-width:280px;min-height:150px;resize:both;overflow:hidden;background:rgba(10,10,14,.94);border:1px solid #625d69;box-shadow:0 14px 42px rgba(0,0,0,.65);font:12px "Courier New",monospace;color:var(--log)}
-    #terminal-header{height:32px;display:flex;align-items:center;gap:12px;padding:0 9px 0 12px;background:rgba(30,29,37,.96);border-bottom:1px solid #514c59;color:#e6e0d4;cursor:grab;user-select:none}
+    #terminal{display:none;position:fixed;z-index:10000;top:16px;right:16px;left:auto;width:min(340px,calc(100vw - 32px));height:min(220px,calc(100vh - 32px));min-width:240px;min-height:120px;resize:both;overflow:hidden;background:rgba(10,10,14,.94);border:1px solid #625d69;box-shadow:0 10px 30px rgba(0,0,0,.55);font:11px "Courier New",monospace;color:var(--log)}
+    #terminal-header{height:28px;display:flex;align-items:center;gap:8px;padding:0 8px;background:rgba(30,29,37,.96);border-bottom:1px solid #514c59;color:#e6e0d4;cursor:grab;user-select:none}
     #terminal-header:active{cursor:grabbing}
-    .terminal-name{font-weight:bold;letter-spacing:.16em;font-size:11px}
+    .terminal-name{font-weight:bold;letter-spacing:.1em;font-size:10px}
     .terminal-spacer{flex:1}
     #terminal-settings{border:1px solid #66616e;background:#17171d;color:#d8d3ca;padding:4px 10px;font:11px "Courier New",monospace;letter-spacing:.05em;cursor:pointer}
     #terminal-settings:hover{background:#2a2932;border-color:#92a7b8;color:#fff}
-    #terminal-output{height:calc(100% - 32px);overflow:auto;padding:9px 11px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+    #terminal-output{height:calc(100% - 28px);overflow:auto;padding:7px 9px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
     .terminal-line{color:var(--log);margin:0 0 3px}
     .terminal-line.warn{color:var(--warn)}
     .terminal-line.error{color:var(--error)}
@@ -65,7 +65,7 @@
     .settings-actions button:hover{background:#34323d;border-color:#9aaebe}
     .settings-actions button.primary{border-color:#8096a8;background:#28323b;color:#f4f1e9}
     @media(max-width:520px){
-      #terminal{top:12px;left:12px;width:calc(100vw - 24px);height:min(52vh,360px)}
+      #terminal{top:10px;right:10px;left:auto;width:min(320px,calc(100vw - 20px));height:min(200px,45vh)}
       .loading-panel{padding:22px 18px}
     }
   </style>
@@ -81,7 +81,7 @@
       <div id="loading-error"></div>
     </div>
   </div>
-  <div id="loading-hint">Press 1 to open the terminal</div>
+  <div id="loading-hint">Press 2 to open the console</div>
   <div id="unity-mobile-warning">WebGL may not be supported on this device.</div>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <button id="import-save" class="import-save-button" type="button">Import Save</button>
@@ -91,7 +91,7 @@
     <header id="terminal-header">
       <span class="terminal-name">DEVELOPER TERMINAL</span>
       <span class="terminal-spacer"></span>
-      <button id="terminal-settings" type="button">Settings</button>
+      <button id="fps-toggle" type="button" aria-pressed="false">FPS: OFF</button>
     </header>
     <div id="terminal-output" role="log" aria-live="polite"></div>
   </section>
@@ -137,8 +137,18 @@
   const terminal = document.getElementById('terminal');
   const terminalHeader = document.getElementById('terminal-header');
   const terminalOutput = document.getElementById('terminal-output');
-  const settingsBackdrop = document.getElementById('settings-backdrop');
-  const settingsButton = document.getElementById('terminal-settings');
+  const fpsToggle = document.getElementById('fps-toggle');
+  let fpsEnabled = false, fpsFrames = 0, fpsLast = performance.now();
+  const fpsDisplay = document.createElement('div');
+  fpsDisplay.style.cssText = 'display:none;position:fixed;right:12px;bottom:12px;z-index:9999;padding:5px 8px;background:rgba(0,0,0,.65);border:1px solid rgba(220,220,220,.25);color:#eee;font:11px monospace;pointer-events:none';
+  document.body.appendChild(fpsDisplay);
+  function fpsLoop(now) {
+    fpsFrames++;
+    if (now-fpsLast>=500) { if(fpsEnabled) fpsDisplay.textContent=Math.round(fpsFrames*1000/(now-fpsLast))+' FPS'; fpsFrames=0; fpsLast=now; }
+    requestAnimationFrame(fpsLoop);
+  }
+  requestAnimationFrame(fpsLoop);
+  fpsToggle.addEventListener('click',()=>{fpsEnabled=!fpsEnabled;fpsToggle.textContent='FPS: '+(fpsEnabled?'ON':'OFF');fpsToggle.setAttribute('aria-pressed',String(fpsEnabled));fpsDisplay.style.display=fpsEnabled?'block':'none';});
   const TOTAL_BYTES = 957147063;
   const MIB = 1024 * 1024;
   let downloadedBytes = 0;
@@ -258,7 +268,7 @@
   loadTerminalSettings();
 
   document.addEventListener('keydown', event => {
-    if (event.key === '1' && !event.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) toggleTerminal();
+    if (event.key === '2' && !event.repeat && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) toggleTerminal();
     else if (event.key === 'Escape' && settingsBackdrop.style.display === 'flex') closeSettings();
   });
   let dragState = null;
@@ -395,7 +405,7 @@
           loadingFill.style.width = (progress*100).toFixed(1) + '%';
         }
       });
-      setLoading('Hollow Knight is ready.','Press 1 at any time to open the developer terminal.');
+      setLoading('Hollow Knight is ready.','Press 2 to open the console.');
       appendTerminalLine('log','Unity game started successfully.');
       window.setTimeout(() => {loadingScreen.remove();hint.classList.add('hidden');},350);
     } catch (error) { showLoadError(error); }
