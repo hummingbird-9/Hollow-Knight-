@@ -757,7 +757,7 @@
             return new Blob(chunks, {type:'application/octet-stream'});
         }
 
-        async function fetchStreamParts(partsUrls) {
+        async function fetchStreamParts(partsUrls, mimeType = 'application/octet-stream') {
             const parts = new Array(partsUrls.length);
             let nextIndex = 0;
             const workerCount = Math.min(2, partsUrls.length);
@@ -772,7 +772,7 @@
 
             await Promise.all(Array.from({length:workerCount}, () => worker()));
             updateLoadingProgress(true);
-            return new Blob(parts, {type:'application/octet-stream'});
+            return new Blob(parts, {type:mimeType});
         }
 
         // Map part filenames
@@ -805,7 +805,7 @@
 
                 const dataBlob = await fetchStreamParts(dataParts);
                 loadingText.textContent = 'Loading game code…';
-                const wasmBlob = await fetchStreamParts(wasmParts);
+                const wasmBlob = await fetchStreamParts(wasmParts, 'application/wasm');
 
                 dataUrl = URL.createObjectURL(dataBlob);
                 wasmUrl = URL.createObjectURL(wasmBlob);
