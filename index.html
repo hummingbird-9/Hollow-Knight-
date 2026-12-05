@@ -296,113 +296,10 @@
             user-select: none;
         }
 
-        /* Optimization choice overlay */
-        #optimize-choice {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: #111;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 100000;
-            font-family: Arial, sans-serif;
-            user-select: none;
-        }
-
-        #optimize-choice h1 {
-            margin-bottom: 20px;
-            font-size: 28px;
-        }
-
-        #optimize-choice button {
-            background: #222;
-            border: 1px solid #555;
-            color: #fff;
-            font-size: 18px;
-            padding: 15px 30px;
-            margin: 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            min-width: 220px;
-            transition: background 0.3s;
-        }
-
-        #optimize-choice button:hover {
-            background: #444;
-        }
-
-        /* Resolution Menu */
-        #resolution-menu {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: #222;
-            color: white;
-            padding: 20px;
-            border-radius: 8px;
-            z-index: 100002;
-            display: none;
-            font-family: sans-serif;
-            min-width: 320px;
-            user-select: none;
-        }
-
-        #resolution-menu h2 {
-            margin-bottom: 15px;
-            text-align: center;
-        }
-
-        #resolution-menu button,
-        #resolution-menu #resolution-menu-close {
-            background: #333;
-            border: 1px solid #555;
-            color: #fff;
-            font-size: 16px;
-            padding: 10px 18px;
-            margin: 5px;
-            border-radius: 6px;
-            cursor: pointer;
-            min-width: 100px;
-            transition: background 0.3s;
-        }
-
-        #resolution-menu button:hover,
-        #resolution-menu #resolution-menu-close:hover {
-            background: #555;
-        }
-
-        #resolution-slider-container {
-            margin-top: 15px;
-            text-align: center;
-            color: #ddd;
-        }
-
-        #resolution-slider {
-            width: 100%;
-            margin-top: 5px;
-        }
-
-        #slider-value {
-            font-weight: bold;
-            margin-top: 5px;
-            display: block;
-        }
     </style>
 </head>
 
 <body>
-    <div id="optimize-choice">
-        <h1>Select Version</h1>
-        <button id="btn-optimized">Optimized for Low RAM (4GB or less)</button>
-        <button id="btn-full">Full Version (For Strong PCs)</button>
-    </div>
-
     <div id="loading-text" style="display:none;">Initializing... If stuck on this screen, press 1 to open terminal and open an issue with the terminal output at https://github.com/hummingbird-9/Hollow-Knight-/issues, but first try CTRL + SHIFT + R</div>
     <div id="unity-mobile-warning">WebGL not supported on mobile</div>
     <canvas id="unity-canvas"></canvas>
@@ -440,21 +337,9 @@
         <button id="close-settings-btn">Close</button>
     </div>
 
-    <div id="instruction-text">Press '1' to toggle console, Press '2' to toggle FPS, Press '3' for resolution menu</div>
-
-    <div id="resolution-menu">
-        <h2>Select Resolution</h2>
-        <div id="resolution-slider-container">
-            <input type="range" id="resolution-slider" min="180" max="7680" step="1" value="720">
-            <span id="slider-value">720p (1280 x 720)</span>
-        </div>
-        <button id="resolution-menu-close">Close</button>
-    </div>
+    <div id="instruction-text">Press '1' to toggle console · '2' to toggle FPS</div>
 
     <script>
-        const optimizeChoice = document.getElementById('optimize-choice');
-        const btnOptimized = document.getElementById('btn-optimized');
-        const btnFull = document.getElementById('btn-full');
         const loadingText = document.getElementById("loading-text");
         const canvasUnity = document.getElementById("unity-canvas");
         const mobileWarning = document.getElementById("unity-mobile-warning");
@@ -479,12 +364,6 @@
         const closeSettingsBtn = document.getElementById('close-settings-btn');
         const instructionText = document.getElementById("instruction-text");
 
-        // Resolution menu elements
-        const resolutionMenu = document.getElementById('resolution-menu');
-        const resolutionSlider = document.getElementById('resolution-slider');
-        const sliderValue = document.getElementById('slider-value');
-        const resolutionMenuClose = document.getElementById('resolution-menu-close');
-
         fpsCanvas.width = 180;
         fpsCanvas.height = 50;
 
@@ -503,14 +382,6 @@
         devConsole.style.display = 'none';
         fpsViewer.style.display = 'none';
         fpsGraph.style.display = 'none';
-
-        /*** FPS Graph ***/
-        let fpsHistory = [];
-        let maxFpsPoints = 90; // Default for full version; reduced for optimized version later
-        let lastFrameTimestamp = performance.now();
-        let frameCounter = 0;
-        let currentFps = 60;
-        let fpsGraphRunning = false;
 
         // Helper for hex to rgba
         function hexToRgba(hex, alpha) {
@@ -624,26 +495,49 @@
             fpsVisible = !fpsVisible;
             fpsViewer.style.display = fpsVisible ? 'block' : 'none';
             fpsGraph.style.display = fpsVisible ? 'block' : 'none';
+            if (fpsVisible) {
+                fpsHistory = [];
+                frameCounter = 0;
+                fpsFramesCount = 0;
+                lastFrameTimestamp = performance.now();
+                lastFpsCalcTime = lastFrameTimestamp;
+                if (fpsAnimationId === null) fpsAnimationId = requestAnimationFrame(updateFpsMonitor);
+            } else if (fpsAnimationId !== null) {
+                cancelAnimationFrame(fpsAnimationId);
+                fpsAnimationId = null;
+            }
         }
 
-        // FPS Graph update function
-        function updateFpsGraph() {
-            if (!fpsGraphRunning) return;
-            const now = performance.now();
-            const delta = (now - lastFrameTimestamp) / 1000;
+        function updateFpsMonitor(now) {
+            if (!fpsVisible) {
+                fpsAnimationId = null;
+                return;
+            }
+
+            fpsFramesCount++;
+            const elapsed = now - lastFpsCalcTime;
+            const delta = now - lastFrameTimestamp;
             lastFrameTimestamp = now;
-            currentFps = delta > 0 ? 1 / delta : 60;
+            currentFps = delta > 0 ? 1000 / delta : currentFps;
+
+            if (elapsed >= 1000) {
+                fpsNumeric = Math.round((fpsFramesCount * 1000) / elapsed);
+                fpsValue.textContent = fpsNumeric;
+                fpsFramesCount = 0;
+                lastFpsCalcTime = now;
+            }
+
             frameCounter++;
             if (frameCounter % 3 === 0) {
                 fpsHistory.push(currentFps);
-                if (fpsHistory.length > maxFpsPoints) fpsHistory.shift();
+                if (fpsHistory.length > 90) fpsHistory.shift();
 
                 fpsCtx.clearRect(0, 0, 180, 50);
                 for (let i = 0; i < fpsHistory.length; i++) {
-                    const f = fpsHistory[i],
-                        h = Math.min(f / 60, 1) * 35,
-                        c = f > 50 ? '#0f0' : f > 30 ? '#fa0' : '#f33';
-                    fpsCtx.fillStyle = c;
+                    const f = fpsHistory[i];
+                    const h = Math.min(f / 60, 1) * 35;
+                    const color = f > 50 ? '#0f0' : f > 30 ? '#fa0' : '#f33';
+                    fpsCtx.fillStyle = color;
                     fpsCtx.fillRect(i * 2, 50 - h, 1.8, h);
                 }
                 fpsCtx.fillStyle = '#fff';
@@ -653,24 +547,8 @@
                 fpsCtx.fillText(Math.round(currentFps) + ' FPS', 6, 16);
                 fpsCtx.shadowBlur = 0;
             }
-            requestAnimationFrame(updateFpsGraph);
-        }
 
-        // FPS viewer numeric
-        let lastFpsCalcTime = performance.now();
-        let fpsFramesCount = 0;
-        let fpsNumeric = 0;
-        function calculateFpsNumeric() {
-            fpsFramesCount++;
-            const now = performance.now();
-            const elapsed = now - lastFpsCalcTime;
-            if (elapsed >= 1000) {
-                fpsNumeric = Math.round((fpsFramesCount * 1000) / elapsed);
-                if (fpsVisible) fpsValue.textContent = fpsNumeric;
-                fpsFramesCount = 0;
-                lastFpsCalcTime = now;
-            }
-            requestAnimationFrame(calculateFpsNumeric);
+            fpsAnimationId = requestAnimationFrame(updateFpsMonitor);
         }
 
         // Save button logic from IndexedDB
@@ -874,18 +752,11 @@
             }
         }
 
-        // Keyboard shortcut events
+        // Keyboard shortcuts. Do not steal number keys from text or settings controls.
         document.addEventListener('keydown', e => {
+            if (e.target && e.target.closest('input, textarea, select')) return;
             if (e.key === '1') toggleConsole();
             else if (e.key === '2') toggleFpsViewer();
-            else if (e.key === '3') {
-                if (resolutionMenu.style.display === 'block') {
-                    resolutionMenu.style.display = 'none';
-                } else {
-                    resolutionMenu.style.display = 'block';
-                    updateSliderLabel();
-                }
-            }
         });
 
         consoleSettingsIcon.addEventListener('click', toggleConsoleSettingsUI);
@@ -929,40 +800,59 @@
         // Save button only when console visible
         updateSaveButtonVisibility();
 
-        // Unity loading and fetch (optimized or full)
+        // Download in small parallel batches to balance load speed and memory use.
         let totalLoadedBytes = 0;
-        const totalSizeMB = '912.81';
+        const totalSizeMiB = 912.81;
+        let lastProgressUpdate = 0;
 
-        // Fetch and stream unity parts progressively without double buffering - optimized
+        function updateLoadingProgress() {
+            const now = performance.now();
+            if (now - lastProgressUpdate < 100 && totalLoadedBytes < 957147063) return;
+            lastProgressUpdate = now;
+            loadingText.textContent = `${(totalLoadedBytes / 1048576).toFixed(2)} MiB / ${totalSizeMiB.toFixed(2)} MiB`;
+        }
+
+        async function fetchOnePart(url) {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`Could not download ${url} (HTTP ${response.status})`);
+            }
+
+            if (!response.body) {
+                const part = await response.blob();
+                totalLoadedBytes += part.size;
+                updateLoadingProgress();
+                return part;
+            }
+
+            const chunks = [];
+            const reader = response.body.getReader();
+            while (true) {
+                const {done, value} = await reader.read();
+                if (done) break;
+                chunks.push(value);
+                totalLoadedBytes += value.byteLength;
+                updateLoadingProgress();
+            }
+            return new Blob(chunks, {type:'application/octet-stream'});
+        }
+
         async function fetchStreamParts(partsUrls) {
-            const chunkArrays = [];
-            let loadedBytes = 0;
-            for (const url of partsUrls) {
-                const res = await fetch(url);
-                if (!res.body) {
-                    // Fallback if no streaming
-                    const ab = await res.arrayBuffer();
-                    loadedBytes += ab.byteLength;
-                    chunkArrays.push(new Uint8Array(ab));
-                    loadingText.textContent = `${(loadedBytes / 1048576).toFixed(2)} MB / ${totalSizeMB} MB`;
-                    continue;
-                }
+            const parts = new Array(partsUrls.length);
+            let nextIndex = 0;
+            const workerCount = Math.min(2, partsUrls.length);
 
-                const reader = res.body.getReader();
+            async function worker() {
                 while (true) {
-                    const {
-                        done,
-                        value
-                    } = await reader.read();
-                    if (done) break;
-                    loadedBytes += value.byteLength;
-                    chunkArrays.push(value);
-                    loadingText.textContent = `${(loadedBytes / 1048576).toFixed(2)} MB / ${totalSizeMB} MB`;
-                    await new Promise(r => setTimeout(r, 0));
+                    const index = nextIndex++;
+                    if (index >= partsUrls.length) return;
+                    parts[index] = await fetchOnePart(partsUrls[index]);
                 }
             }
-            totalLoadedBytes = loadedBytes;
-            return new Blob(chunkArrays);
+
+            await Promise.all(Array.from({length:workerCount}, () => worker()));
+            updateLoadingProgress();
+            return new Blob(parts, {type:'application/octet-stream'});
         }
 
         // Map part filenames
@@ -972,76 +862,69 @@
             }, (_, i) => `${baseFilename}.part${start + i}`);
         }
 
-        // Store Unity instance to allow resizing calls if needed later
-        let unityInstance = null;
-
-        // Load Unity instance helper
-        async function loadUnity(optimized) {
+        // Start loading the fixed Dreamers build directly. Keep Unity's responsive
+        // canvas sizing instead of forcing a small, fixed 1280x720 backing surface.
+        async function loadUnity() {
             loadingText.style.display = "block";
+            loadingText.textContent = 'Preparing Hollow Knight…';
+            totalLoadedBytes = 0;
+            lastProgressUpdate = 0;
+
+            let dataUrl = null;
+            let wasmUrl = null;
 
             try {
-                maxFpsPoints = optimized ? 30 : 90;
-
                 fpsGraph.style.display = 'none';
+                fpsViewer.style.display = 'none';
+                fpsVisible = false;
+                devConsole.style.display = 'none';
+                consoleVisible = false;
+                updateSaveButtonVisibility();
 
                 const dataParts = generatePartList("Build/hktruffled.data", 1, 45);
                 const wasmParts = generatePartList("Build/hktruffled.wasm", 1, 2);
 
                 const dataBlob = await fetchStreamParts(dataParts);
+                loadingText.textContent = 'Loading game code…';
                 const wasmBlob = await fetchStreamParts(wasmParts);
 
-                const dataUrl = URL.createObjectURL(dataBlob);
-                const wasmUrl = URL.createObjectURL(wasmBlob);
+                dataUrl = URL.createObjectURL(dataBlob);
+                wasmUrl = URL.createObjectURL(wasmBlob);
 
+                loadingText.textContent = 'Starting Hollow Knight…';
                 await loadScript("Build/hktruffled.loader.js");
 
-                // Set canvas internal resolution and CSS size here to current slider-based resolution
-                let resVertical = parseInt(resolutionSlider.value, 10);
-                let resWidth = Math.round(resVertical * 16 / 9);
-
-                canvasUnity.width = resWidth;
-                canvasUnity.height = resVertical;
-
-                // Update CSS size to match resolution for crisp scaling
-                canvasUnity.style.width = resWidth + 'px';
-                canvasUnity.style.height = resVertical + 'px';
-
-                if (unityInstance) {
-                    try {
-                        unityInstance.Quit();
-                    } catch {}
-                    unityInstance = null;
+                if (typeof window.createUnityInstance !== 'function') {
+                    throw new Error('The local Unity loader did not expose createUnityInstance.');
                 }
 
-                window.createUnityInstance(canvasUnity, {
+                await window.createUnityInstance(canvasUnity, {
                     dataUrl,
                     frameworkUrl: "Build/hktruffled.framework.js",
                     codeUrl: wasmUrl,
                     streamingAssetsUrl: "StreamingAssets",
                     companyName: "Team Cherry",
                     productName: "Hollow Knight",
-                    productVersion: "1.0"
-                }).then(instance => {
-                    unityInstance = instance;
-                    loadingText.remove();
-                    optimizeChoice.style.display = 'none';
+                    productVersion: "1.0",
+                    matchWebGLToCanvasSize: true
+                }, progress => {
+                    if (Number.isFinite(progress) && progress >= 0) {
+                        loadingText.textContent = 'Starting Hollow Knight… ' + Math.round(progress * 100) + '%';
+                    }
+                });
 
-                    URL.revokeObjectURL(dataUrl);
-                    URL.revokeObjectURL(wasmUrl);
-
-                    fpsGraph.style.display = 'none';
-                    updateSaveButtonVisibility();
-
-                    instructionText.style.display = 'block';
-                    setTimeout(() => instructionText.style.display = 'none', 5000);
-
-                    fpsGraphRunning = true;
-                    requestAnimationFrame(updateFpsGraph);
-                    requestAnimationFrame(calculateFpsNumeric);
-                }).catch(err => alert(err));
-
+                loadingText.remove();
+                updateSaveButtonVisibility();
+                instructionText.style.display = 'block';
+                setTimeout(() => instructionText.style.display = 'none', 5000);
             } catch (err) {
-                alert('Load failed: ' + err.message);
+                loadingText.style.display = 'block';
+                loadingText.textContent = 'Load failed: ' + (err && err.message ? err.message : String(err)) +
+                    ' · Press 1 for terminal details. Try CTRL + SHIFT + R before opening an issue.';
+                console.error('[Hollow Knight loader]', err);
+            } finally {
+                if (dataUrl) URL.revokeObjectURL(dataUrl);
+                if (wasmUrl) URL.revokeObjectURL(wasmUrl);
             }
         }
 
@@ -1066,60 +949,8 @@
             setTimeout(() => mobileWarning.style.display = "none", 5000);
         }
 
-        // Resolution menu slider event handling
-        function updateSliderLabel() {
-            const vertical = parseInt(resolutionSlider.value, 10);
-            const width = Math.round(vertical * 16 / 9);
-            sliderValue.textContent = `${vertical}p (${width} x ${vertical})`;
-        }
-
-        resolutionSlider.addEventListener('input', () => {
-            updateSliderLabel();
-        });
-
-        resolutionSlider.addEventListener('change', () => {
-            const vertical = parseInt(resolutionSlider.value, 10);
-            const width = Math.round(vertical * 16 / 9);
-
-            canvasUnity.width = width;
-            canvasUnity.height = vertical;
-
-            // IMPORTANT: Also update the canvas CSS size for proper pixel density/display size
-            canvasUnity.style.width = width + 'px';
-            canvasUnity.style.height = vertical + 'px';
-
-            if (unityInstance && typeof unityInstance.SendMessage === "function") {
-                // You can notify Unity about resolution change here if supported
-                // unityInstance.SendMessage('GameObjectName', 'MethodName', `${width},${vertical}`);
-            }
-
-            updateSliderLabel();
-        });
-
-        resolutionMenuClose.addEventListener('click', () => {
-            resolutionMenu.style.display = 'none';
-        });
-
-        // Load Unity when choose buttons are clicked
-        btnOptimized.addEventListener('click', () => {
-            optimizeChoice.style.display = 'none';
-            fpsGraph.style.display = 'none';
-            fpsViewer.style.display = 'none';
-            fpsVisible = false;
-            devConsole.style.display = 'none';
-            consoleVisible = false;
-            loadUnity(true);
-        });
-
-        btnFull.addEventListener('click', () => {
-            optimizeChoice.style.display = 'none';
-            fpsGraph.style.display = 'none';
-            fpsViewer.style.display = 'none';
-            fpsVisible = false;
-            devConsole.style.display = 'none';
-            consoleVisible = false;
-            loadUnity(false);
-        });
+        // Start automatically; no version prompt or forced optimization preset.
+        loadUnity();
     </script>
 </body>
 
