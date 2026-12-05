@@ -151,7 +151,7 @@ function createUnityInstance(e, r, n) {
     }
 	// Force Unity to render at 60% internal resolution
 	Object.defineProperty(window, "devicePixelRatio", {
-		get: () => 1
+		get: () => 0.75
 	});
     n = n || function() {};
     var c = {
