@@ -129,7 +129,7 @@
   function showLoadError(error) {
     loadingError.style.display = 'block';
     loadingError.textContent = String(error && error.message || error);
-    setLoading('The game could not be loaded.', 'Check the terminal output for details.');
+    setLoading("Initializing... If stuck on this screen, press 1 to open terminal and open an issue with the terminal output at https://github.com/hummingbird-9/Hollow-Knight-/issues, but first try CTRL + SHIFT + R", 'The error is shown below. Try CTRL + SHIFT + R before opening an issue.');
     console.error('[Hollow Knight loader]', error);
   }
   function appendTerminalLine(type, message) {
