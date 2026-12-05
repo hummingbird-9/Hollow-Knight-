@@ -1,340 +1,407 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="en">
 <head>
-  <base href="https://cdn.jsdelivr.net/gh/HorizonOfficia/hollow-knight@latest/">
+  <base href="./">
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hollow Knight</title>
+  <link rel="preload" href="sharedassets8.resource" as="fetch">
+  <link rel="preload" href="sharedassets127.resource" as="fetch">
+  <link rel="preload" href="sharedassets400.resource" as="fetch">
+  <link rel="preload" href="sharedassets410.resource" as="fetch">
   <style>
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{background:#000;overflow:hidden}
-    #loading-text{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font:24px Arial}
-    #unity-canvas{width:100vw;height:100vh;display:block}
-    #unity-mobile-warning{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;background:rgba(0,0,0,.9);padding:20px;border-radius:8px;font:14px Arial}
-    #fps-graph{position:fixed;top:12px;left:12px;width:200px;height:70px;background:rgba(0,0,0,.8);border-radius:6px;padding:10px;z-index:9999;transition:.3s}
-    #fps-canvas{width:100%;height:100%;display:block}
-    .savebtn{position:fixed;top:12px;right:12px;padding:10px 18px;cursor:pointer;background:rgba(50,50,50,.85);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:14px Arial;z-index:9999;transition:.3s}
-    .savebtn:hover{background:rgba(70,70,70,.95)}
-    .hidden{opacity:0;pointer-events:none}
+    :root{
+      color-scheme:dark;
+      --bone:#e6e0d4;
+      --blue:#8faec5;
+      --log:#d7d4ca;
+      --warn:#d8b56b;
+      --error:#dc7777;
+    }
+    *{box-sizing:border-box}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000;color:var(--bone);font-family:Georgia,"Times New Roman",serif}
+    #unity-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;background:#000}
+    #unity-mobile-warning{display:none;position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 22px;max-width:90vw;background:rgba(12,12,17,.96);border:1px solid #77717c;color:var(--bone);font:14px Georgia,serif;text-align:center}
+    #loading-screen{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 42%,#16141d 0%,#08080c 48%,#000 100%);display:flex;align-items:center;justify-content:center;padding:24px}
+    .loading-panel{width:min(520px,92vw);border:1px solid #56515e;background:rgba(10,10,15,.94);padding:26px 28px 24px;box-shadow:0 18px 60px #000}
+    .loading-kicker{font:11px "Courier New",monospace;letter-spacing:.24em;color:#8ca7bc;text-transform:uppercase;margin-bottom:12px}
+    #loading-title{font:clamp(23px,4vw,31px) Georgia,serif;letter-spacing:.07em;color:#eee8dc}
+    #loading-text{font:13px "Courier New",monospace;color:#bdb7c2;margin-top:18px;line-height:1.6;overflow-wrap:anywhere}
+    .loading-track{height:4px;margin-top:15px;background:#302d36;border:1px solid #514c58;overflow:hidden}
+    #loading-fill{height:100%;width:0;background:linear-gradient(90deg,#718da6,#c3d0dc);transition:width .12s linear}
+    #loading-detail{font:11px "Courier New",monospace;color:#797681;margin-top:10px;min-height:1.4em}
+    #loading-error{display:none;color:#e18b8b;border-top:1px solid #684343;padding-top:12px;margin-top:14px;font:12px "Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    #loading-hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;padding:8px 12px;border:1px solid #46424c;background:rgba(8,8,12,.9);color:#c5bfcc;font:11px "Courier New",monospace;letter-spacing:.04em;transition:opacity .5s}
+    #loading-hint.hidden{opacity:0;pointer-events:none}
+    .import-save-button{position:fixed;right:16px;top:16px;z-index:9000;padding:8px 13px;border:1px solid #77717c;background:rgba(14,14,19,.9);color:#e7e0d5;font:11px "Courier New",monospace;letter-spacing:.06em;cursor:pointer}
+    .import-save-button:hover{background:#292832;border-color:#9bb2c4;color:#fff}
+    #terminal{display:none;position:fixed;z-index:10000;top:26px;left:26px;width:min(600px,calc(100vw - 36px));height:min(360px,calc(100vh - 52px));min-width:280px;min-height:150px;resize:both;overflow:hidden;background:rgba(10,10,14,.94);border:1px solid #625d69;box-shadow:0 14px 42px rgba(0,0,0,.65);font:12px "Courier New",monospace;color:var(--log)}
+    #terminal-header{height:32px;display:flex;align-items:center;gap:12px;padding:0 9px 0 12px;background:rgba(30,29,37,.96);border-bottom:1px solid #514c59;color:#e6e0d4;cursor:grab;user-select:none}
+    #terminal-header:active{cursor:grabbing}
+    .terminal-name{font-weight:bold;letter-spacing:.16em;font-size:11px}
+    .terminal-spacer{flex:1}
+    #terminal-settings{border:1px solid #66616e;background:#17171d;color:#d8d3ca;padding:4px 10px;font:11px "Courier New",monospace;letter-spacing:.05em;cursor:pointer}
+    #terminal-settings:hover{background:#2a2932;border-color:#92a7b8;color:#fff}
+    #terminal-output{height:calc(100% - 32px);overflow:auto;padding:9px 11px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+    .terminal-line{color:var(--log);margin:0 0 3px}
+    .terminal-line.warn{color:var(--warn)}
+    .terminal-line.error{color:var(--error)}
+    #settings-backdrop{display:none;position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.68);align-items:center;justify-content:center;padding:18px}
+    #terminal-settings-panel{width:min(470px,96vw);max-height:min(690px,94vh);overflow:auto;background:#111116;border:1px solid #77717d;box-shadow:0 18px 70px #000;color:#e5dfd4;font-family:"Courier New",monospace}
+    .settings-heading{padding:15px 17px 13px;border-bottom:1px solid #55515c;background:#1b1a22}
+    .settings-eyebrow{font-size:10px;letter-spacing:.2em;color:#8fa8bc;text-transform:uppercase}
+    .settings-title{font:20px Georgia,serif;letter-spacing:.06em;margin-top:5px;color:#f0eadf}
+    .settings-body{padding:16px 17px}
+    .settings-section{font-size:10px;letter-spacing:.17em;color:#9aafc1;text-transform:uppercase;margin:2px 0 12px;padding-bottom:6px;border-bottom:1px solid #37343d}
+    .setting-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:0 0 12px;color:#d4cfd0;font-size:12px}
+    .setting-row input[type=color]{width:48px;height:27px;padding:1px;border:1px solid #5d5863;background:#09090d;cursor:pointer}
+    .setting-row input[type=range]{width:150px;accent-color:#9ab1c3}
+    #opacity-value{display:inline-block;min-width:38px;text-align:right;color:#9eaab5}
+    .settings-preview{border:1px solid #625d69;margin:15px 0 4px;padding:10px 11px;background:#0a0a0e}
+    .preview-caption{font-size:9px;letter-spacing:.17em;color:#9babb9;text-transform:uppercase;margin-bottom:8px}
+    .preview-line{font-size:11px;line-height:1.7}
+    .settings-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 17px;border-top:1px solid #494550;background:#17161d}
+    .settings-actions button{min-width:82px;padding:8px 12px;border:1px solid #686371;background:#24232b;color:#e3ddd2;font:11px "Courier New",monospace;letter-spacing:.05em;cursor:pointer}
+    .settings-actions button:hover{background:#34323d;border-color:#9aaebe}
+    .settings-actions button.primary{border-color:#8096a8;background:#28323b;color:#f4f1e9}
+    @media(max-width:520px){
+      #terminal{top:12px;left:12px;width:calc(100vw - 24px);height:min(52vh,360px)}
+      .loading-panel{padding:22px 18px}
+    }
   </style>
 </head>
 <body>
-	<link rel="preload" href="sharedassets8.resource" as="fetch">
-	<link rel="preload" href="sharedassets127.resource" as="fetch">
-	<link rel="preload" href="sharedassets400.resource" as="fetch">
-	<link rel="preload" href="sharedassets410.resource" as="fetch">
-  <div id="loading-text">truffed.lol</div>
-  <div id="unity-mobile-warning">WebGL not supported on mobile</div>
-  <canvas id="unity-canvas"></canvas>
-  <div id="fps-graph" style="display:none"><canvas id="fps-canvas"></canvas></div>
-  <script>
-    const lt=document.getElementById("loading-text"),
-          cv=document.getElementById("unity-canvas"),
-          mw=document.getElementById("unity-mobile-warning"),
-          fg=document.getElementById("fps-graph"),
-          fc=document.getElementById("fps-canvas");
+  <div id="loading-screen" role="status" aria-live="polite">
+    <div class="loading-panel">
+      <div class="loading-kicker">Hallownest // System boot</div>
+      <div id="loading-title">Hollow Knight</div>
+      <div id="loading-text">Preparing local game files…</div>
+      <div class="loading-track"><div id="loading-fill"></div></div>
+      <div id="loading-detail">0.00 / 912.81 MiB</div>
+      <div id="loading-error"></div>
+    </div>
+  </div>
+  <div id="loading-hint">Press 1 to open the terminal</div>
+  <div id="unity-mobile-warning">WebGL may not be supported on this device.</div>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <button id="import-save" class="import-save-button" type="button">Import Save</button>
+  <input id="save-file" type="file" accept=".json,.txt,.dat,application/json" hidden>
 
-    let lb=0,hd=false,tm_id;
-    const tm='912.81',fh=[],ml=90;
-    fc.width=180;fc.height=50;
-    const ctx=fc.getContext('2d');
-    let lft=performance.now(),fr=0,fps=60,sb;
+  <section id="terminal" aria-label="Developer terminal">
+    <header id="terminal-header">
+      <span class="terminal-name">DEVELOPER TERMINAL</span>
+      <span class="terminal-spacer"></span>
+      <button id="terminal-settings" type="button">Settings</button>
+    </header>
+    <div id="terminal-output" role="log" aria-live="polite"></div>
+  </section>
 
-    // -------- Resolution scaling (balanced: 75% internal res) --------
-    function applyResolutionScale(scale) {
-      const canvas = cv;
-      const resize = () => {
-        canvas.width  = Math.floor(window.innerWidth  * scale);
-        canvas.height = Math.floor(window.innerHeight * scale);
-        canvas.style.width  = "100vw";
-        canvas.style.height = "100vh";
-      };
-      window.addEventListener("resize", resize);
-      resize();
+  <div id="settings-backdrop">
+    <section id="terminal-settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <header class="settings-heading">
+        <div class="settings-eyebrow">Hallownest // Interface</div>
+        <div class="settings-title" id="settings-title">Terminal settings</div>
+      </header>
+      <div class="settings-body">
+        <div class="settings-section">Terminal surface</div>
+        <label class="setting-row">Panel color <input id="setting-bg" type="color" value="#0a0a0e"></label>
+        <label class="setting-row">Header color <input id="setting-header" type="color" value="#1e1d25"></label>
+        <label class="setting-row">Panel opacity <span><input id="setting-opacity" type="range" min="0.25" max="1" step="0.05" value="0.94"> <output id="opacity-value">94%</output></span></label>
+        <div class="settings-section" style="margin-top:17px">Message colors</div>
+        <label class="setting-row">Normal text <input id="setting-log" type="color" value="#d7d4ca"></label>
+        <label class="setting-row">Warnings <input id="setting-warn" type="color" value="#d8b56b"></label>
+        <label class="setting-row">Errors <input id="setting-error" type="color" value="#dc7777"></label>
+        <div class="settings-preview">
+          <div class="preview-caption">Live preview</div>
+          <div class="preview-line" id="preview-normal">[LOG] The lanterns are still burning.</div>
+          <div class="preview-line" id="preview-warn">[WARN] A path ahead is sealed.</div>
+          <div class="preview-line" id="preview-error">[ERROR] Failed to load a resource.</div>
+        </div>
+      </div>
+      <footer class="settings-actions">
+        <button id="settings-reset" type="button">Reset</button>
+        <button id="settings-close" class="primary" type="button">Close</button>
+      </footer>
+    </section>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+  const loadingScreen = document.getElementById('loading-screen');
+  const loadingText = document.getElementById('loading-text');
+  const loadingDetail = document.getElementById('loading-detail');
+  const loadingFill = document.getElementById('loading-fill');
+  const loadingError = document.getElementById('loading-error');
+  const canvas = document.getElementById('unity-canvas');
+  const terminal = document.getElementById('terminal');
+  const terminalHeader = document.getElementById('terminal-header');
+  const terminalOutput = document.getElementById('terminal-output');
+  const settingsBackdrop = document.getElementById('settings-backdrop');
+  const settingsButton = document.getElementById('terminal-settings');
+  const TOTAL_BYTES = 957147063;
+  const MIB = 1024 * 1024;
+  let downloadedBytes = 0;
+
+  const defaults = {bg:'#0a0a0e',header:'#1e1d25',opacity:0.94,log:'#d7d4ca',warn:'#d8b56b',error:'#dc7777'};
+  let terminalSettings = {...defaults};
+
+  function setLoading(message, detail) {
+    loadingText.textContent = message;
+    if (detail) loadingDetail.textContent = detail;
+  }
+  function updateDownloadProgress() {
+    const current = Math.min(downloadedBytes, TOTAL_BYTES);
+    loadingFill.style.width = Math.min(100, current / TOTAL_BYTES * 100).toFixed(2) + '%';
+    loadingDetail.textContent = (current / MIB).toFixed(2) + ' / 912.81 MiB';
+  }
+  function showLoadError(error) {
+    loadingError.style.display = 'block';
+    loadingError.textContent = String(error && error.message || error);
+    setLoading('The game could not be loaded.', 'Check the terminal output for details.');
+    console.error('[Hollow Knight loader]', error);
+  }
+  function appendTerminalLine(type, message) {
+    const line = document.createElement('div');
+    line.className = 'terminal-line' + (type === 'warn' ? ' warn' : type === 'error' ? ' error' : '');
+    line.textContent = message;
+    terminalOutput.appendChild(line);
+    while (terminalOutput.children.length > 300) terminalOutput.removeChild(terminalOutput.firstChild);
+    if (terminal.style.display === 'block') terminalOutput.scrollTop = terminalOutput.scrollHeight;
+  }
+  function formatLogValue(value) {
+    if (typeof value === 'string') return value;
+    if (value instanceof Error) return value.stack || value.message;
+    if (value === null) return 'null';
+    if (value === undefined) return 'undefined';
+    if (typeof value === 'object') {
+      try { return JSON.stringify(value); } catch (_) { return String(value); }
     }
-
-    // -------- FPS graph update --------
-    function uf(){
-      const nt=performance.now(),dt=(nt-lft)/1000;
-      lft=nt;
-      fps=dt>0?1/dt:60;
-      fr++;
-      if(fr%3===0){
-        fh.push(fps);
-        if(fh.length>ml)fh.shift();
-        ctx.clearRect(0,0,180,50);
-        for(let i=0;i<fh.length;i++){
-          const f=fh[i],
-                h=Math.min(f/60,1)*35,
-                c=f>50?'#0f0':f>30?'#fa0':'#f33';
-          ctx.fillStyle=c;
-          ctx.fillRect(i*2,50-h,1.8,h);
-        }
-        ctx.fillStyle='#fff';
-        ctx.font='bold 13px monospace';
-        ctx.shadowColor='#000';
-        ctx.shadowBlur=4;
-        ctx.fillText(Math.round(fps)+' FPS',6,16);
-        ctx.shadowBlur=0;
-      }
-      requestAnimationFrame(uf);
-    }
-
-    function shw(){
-      hd=false;
-      fg.classList.remove('hidden');
-      if(sb)sb.classList.remove('hidden');
-    }
-    function rst(){
-      clearTimeout(tm_id);
-      if(!hd){
-        hd=true;
-        fg.classList.add('hidden');
-        if(sb)sb.classList.add('hidden');
-      }
-      tm_id=setTimeout(shw,5000);
-    }
-    document.addEventListener('keydown',rst);
-
-    // -------- Mobile warning --------
-    if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){
-      const m=document.createElement('meta');
-      m.name='viewport';
-      m.content='width=device-width,height=device-height,initial-scale=1,user-scalable=no,shrink-to-fit=yes';
-      document.head.appendChild(m);
-      mw.style.display="block";
-      setTimeout(()=>mw.style.display="none",5000);
-    }
-
-    // -------- Chunked fetch & merge --------
-    async function fwp(u){
-      const r=await fetch(u),
-            rd=r.body.getReader(),
-            ch=[];
-      while(true){
-        const{done,value}=await rd.read();
-        if(done)break;
-        lb+=value.length;
-        ch.push(value);
-        lt.textContent=`${(lb/1048576).toFixed(2)} MB / ${tm} MB`;
-      }
-      return URL.createObjectURL(new Blob(ch));
-    }
-    async function mf(p){
-      const b=await Promise.all(p.map(fwp)),
-            bl=await Promise.all(b.map(u=>fetch(u).then(r=>r.blob())));
-      return URL.createObjectURL(new Blob(bl));
-    }
-    function gp(f,s,e){
-      return Array.from({length:e-s+1},(_,i)=>`${f}.part${s+i}`);
-    }
-
-    // -------- Unity bootstrapping with performance tweaks --------
-    (async()=>{
-      const [du,wu]=await Promise.all([
-        mf(gp("Build/hktruffled.data",1,45)),
-        mf(gp("Build/hktruffled.wasm",1,2))
-      ]);
-
-      const sc=document.createElement("script");
-      sc.src="Build/hktruffled.loader.js";
-      sc.onload=()=>{
-        // Main Unity config with optimizations
-        const config = {
-          dataUrl: du,
-          frameworkUrl: "Build/hktruffled.framework.js",
-          codeUrl: wu,
-          streamingAssetsUrl: "StreamingAssets",
-          companyName: "Team Cherry",
-          productName: "Hollow Knight",
-          productVersion: "1.0",
-
-          // Balanced memory: 384 MB
-          memory: 384 * 1024 * 1024,
-
-          // Prefer WebGL2 for better performance
-          useWebGL2: true,
-
-          // WebGL context attributes: no AA, no preserveDrawingBuffer
-          webglContextAttributes: {
-            antialias: false,
-            alpha: false,
-            depth: true,
-            stencil: false,
-            premultipliedAlpha: false,
-            preserveDrawingBuffer: false,
-            desynchronized: true
-          }
-        };
-
-        createUnityInstance(cv, config).then(()=>{
-          lt.remove();
-          asb();
-		  asib();
-          fg.style.display='block';
-          uf();
-        }).catch(alert);
-      };
-      document.body.appendChild(sc);
-    })();
-//saving
-function asb() {
-  sb = document.createElement("button");
-  sb.className = "savebtn";
-  sb.textContent = "Download Save";
-  sb.onclick = savedownload;
-  document.body.appendChild(sb);
-}
-
-//export
-function savedownload() {
-  const openReq = indexedDB.open("/idbfs");
-
-  openReq.onsuccess = e => {
-    const db = e.target.result;
-    const tx = db.transaction("FILE_DATA", "readonly");
-    const store = tx.objectStore("FILE_DATA");
-
-    const req = store.getAll();
-    const keysReq = store.getAllKeys();
-
-    req.onsuccess = () => {
-      keysReq.onsuccess = () => {
-        const values = req.result;
-        const keys = keysReq.result;
-
-        const exportData = keys.map((key, i) => {
-          const entry = values[i];
-          let contents = entry.contents;
-
-          // Convert Int8Array → plain object
-          if (contents instanceof Int8Array) {
-            const obj = {};
-            for (let j = 0; j < contents.length; j++) {
-              obj[j] = contents[j];
-            }
-            contents = obj;
-          }
-
-          return {
-            key: key,
-            value: {
-              timestamp: entry.timestamp,
-              mode: entry.mode,
-              contents: contents
-            }
-          };
-        });
-
-        const blob = new Blob(
-          [JSON.stringify(exportData, null, 2)],
-          { type: "application/json" }
-        );
-
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "hk-save.json";
-        a.click();
-        URL.revokeObjectURL(url);
-
-        console.log("✔️ Export complete");
-      };
+    return String(value);
+  }
+  ['log','warn','error'].forEach(type => {
+    const original = console[type].bind(console);
+    console[type] = (...args) => {
+      original(...args);
+      appendTerminalLine(type, args.map(formatLogValue).join(' '));
     };
-  };
-}
-//import
-function asib() {
-  const btn = document.createElement("button");
-  btn.className = "savebtn";
-  btn.style.right = "140px"; // shift left so it doesn't overlap Download
-  btn.textContent = "Import Save";
-  btn.onclick = () => input.click(); // open file picker
-  document.body.appendChild(btn);
-}
-const input = document.createElement("input");
-input.type = "file";
-input.accept = ".json,.txt,.dat,application/json";
-input.style.display = "none";
-document.body.appendChild(input);
-input.onchange = () => {
-  const file = input.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = () => {
-    let entries;
+  });
+  function colorWithOpacity(hex, opacity) {
+    const value = String(hex).replace('#','');
+    return 'rgba(' + parseInt(value.slice(0,2),16) + ',' + parseInt(value.slice(2,4),16) + ',' + parseInt(value.slice(4,6),16) + ',' + opacity + ')';
+  }
+  function applyTerminalSettings() {
+    terminal.style.backgroundColor = colorWithOpacity(terminalSettings.bg, terminalSettings.opacity);
+    terminalHeader.style.backgroundColor = colorWithOpacity(terminalSettings.header, Math.min(1, terminalSettings.opacity + 0.04));
+    document.documentElement.style.setProperty('--log', terminalSettings.log);
+    document.documentElement.style.setProperty('--warn', terminalSettings.warn);
+    document.documentElement.style.setProperty('--error', terminalSettings.error);
+    [['normal','log'],['warn','warn'],['error','error']].forEach(([id,key]) => {
+      const preview = document.getElementById('preview-' + id);
+      preview.style.color = terminalSettings[key];
+      preview.style.backgroundColor = colorWithOpacity(terminalSettings.bg, terminalSettings.opacity);
+    });
+    document.getElementById('setting-bg').value = terminalSettings.bg;
+    document.getElementById('setting-header').value = terminalSettings.header;
+    document.getElementById('setting-opacity').value = terminalSettings.opacity;
+    document.getElementById('setting-log').value = terminalSettings.log;
+    document.getElementById('setting-warn').value = terminalSettings.warn;
+    document.getElementById('setting-error').value = terminalSettings.error;
+    document.getElementById('opacity-value').textContent = Math.round(terminalSettings.opacity * 100) + '%';
+  }
+  function saveTerminalSettings() {
+    try { localStorage.setItem('hollowKnightTerminalSettingsV2', JSON.stringify(terminalSettings)); }
+    catch (error) { console.warn('Could not save terminal settings:', error); }
+  }
+  function loadTerminalSettings() {
     try {
-      entries = JSON.parse(reader.result);
-    } catch (err) {
-      console.error("❌ Invalid JSON file", err);
-      return;
+      const saved = JSON.parse(localStorage.getItem('hollowKnightTerminalSettingsV2') || 'null');
+      if (saved && typeof saved === 'object') terminalSettings = {...defaults,...saved};
+    } catch (error) { console.warn('Could not read saved terminal settings:', error); }
+    applyTerminalSettings();
+  }
+  function closeSettings() {
+    settingsBackdrop.style.display = 'none';
+    saveTerminalSettings();
+    settingsButton.focus();
+  }
+  function toggleTerminal() {
+    terminal.style.display = terminal.style.display === 'block' ? 'none' : 'block';
+    if (terminal.style.display === 'block') terminalOutput.scrollTop = terminalOutput.scrollHeight;
+  }
+  settingsButton.addEventListener('click', () => {
+    applyTerminalSettings();
+    settingsBackdrop.style.display = 'flex';
+    document.getElementById('settings-close').focus();
+  });
+  document.getElementById('settings-close').addEventListener('click', closeSettings);
+  document.getElementById('settings-reset').addEventListener('click', () => {
+    terminalSettings = {...defaults};
+    applyTerminalSettings();
+    saveTerminalSettings();
+  });
+  settingsBackdrop.addEventListener('click', event => {
+    if (event.target === settingsBackdrop) closeSettings();
+  });
+  [['setting-bg','bg'],['setting-header','header'],['setting-log','log'],['setting-warn','warn'],['setting-error','error']].forEach(([id,key]) => {
+    document.getElementById(id).addEventListener('input', event => {
+      terminalSettings[key] = event.target.value;
+      applyTerminalSettings();
+      saveTerminalSettings();
+    });
+  });
+  document.getElementById('setting-opacity').addEventListener('input', event => {
+    terminalSettings.opacity = Number(event.target.value);
+    applyTerminalSettings();
+    saveTerminalSettings();
+  });
+  loadTerminalSettings();
+
+  document.addEventListener('keydown', event => {
+    if (event.key === '1' && !event.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) toggleTerminal();
+    else if (event.key === 'Escape' && settingsBackdrop.style.display === 'flex') closeSettings();
+  });
+  let dragState = null;
+  terminalHeader.addEventListener('pointerdown', event => {
+    if (event.target.closest('button')) return;
+    const rect = terminal.getBoundingClientRect();
+    dragState = {x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};
+    terminalHeader.setPointerCapture(event.pointerId);
+  });
+  terminalHeader.addEventListener('pointermove', event => {
+    if (!dragState) return;
+    terminal.style.left = Math.max(0,Math.min(window.innerWidth-120,dragState.left+event.clientX-dragState.x)) + 'px';
+    terminal.style.top = Math.max(0,Math.min(window.innerHeight-45,dragState.top+event.clientY-dragState.y)) + 'px';
+  });
+  terminalHeader.addEventListener('pointerup', () => {dragState=null;});
+  terminalHeader.addEventListener('pointercancel', () => {dragState=null;});
+
+  const hint = document.getElementById('loading-hint');
+  window.setTimeout(() => hint.classList.add('hidden'), 6500);
+  document.getElementById('unity-mobile-warning').style.display = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ? 'block' : 'none';
+  window.setTimeout(() => document.getElementById('unity-mobile-warning').style.display='none', 5000);
+
+  async function fetchPart(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error('HTTP ' + response.status + ' while loading ' + path);
+    const chunks = [];
+    if (response.body && typeof response.body.getReader === 'function') {
+      const reader = response.body.getReader();
+      try {
+        while (true) {
+          const result = await reader.read();
+          if (result.done) break;
+          chunks.push(result.value);
+          downloadedBytes += result.value.byteLength;
+          updateDownloadProgress();
+        }
+      } finally { reader.releaseLock(); }
+    } else {
+      const data = await response.arrayBuffer();
+      chunks.push(data);
+      downloadedBytes += data.byteLength;
+      updateDownloadProgress();
     }
+    return new Blob(chunks);
+  }
+  async function fetchParts(prefix,count) {
+    const paths = Array.from({length:count},(_,index) => prefix + '.part' + (index+1));
+    const parts = await Promise.all(paths.map(fetchPart));
+    return URL.createObjectURL(new Blob(parts,{type:'application/octet-stream'}));
+  }
+  async function loadScript(path) {
+    await new Promise((resolve,reject) => {
+      const script = document.createElement('script');
+      script.src = path;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Could not load local runtime script: ' + path));
+      document.head.appendChild(script);
+    });
+  }
 
-    const req = indexedDB.open("/idbfs");
-    req.onsuccess = e => {
-      const db = e.target.result;
-      const tx = db.transaction("FILE_DATA", "readwrite");
-      const store = tx.objectStore("FILE_DATA");
-
-      // Step 1: detect current hash
-      store.getAllKeys().onsuccess = ev => {
-        const keys = ev.target.result;
-        if (!keys.length) {
-          console.error("❌ No keys found in FILE_DATA");
+  const saveFile = document.getElementById('save-file');
+  document.getElementById('import-save').addEventListener('click', () => saveFile.click());
+  saveFile.addEventListener('change', () => {
+    const file = saveFile.files && saveFile.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onerror = () => console.error('Could not read the save file.');
+    reader.onload = () => {
+      let entries;
+      try { entries = JSON.parse(reader.result); }
+      catch (error) { console.error('Invalid save file:', error); return; }
+      if (!Array.isArray(entries)) { console.error('The save file format is not recognized.'); return; }
+      const request = indexedDB.open('/idbfs');
+      request.onerror = () => console.error('Could not open the save database:', request.error);
+      request.onsuccess = event => {
+        const db = event.target.result;
+        if (!db.objectStoreNames.contains('FILE_DATA')) {
+          console.error('The game save store is not ready yet. Start a new game first.');
+          db.close();
           return;
         }
-
-        const firstKey = keys[0]; // "/idbfs/<hash>"
-        const currentHash = firstKey.split("/")[2];
-        console.log("Detected current hash:", currentHash);
-
-        // Step 2: delete old hash keys
-        keys.forEach(k => {
-          if (!k.includes(currentHash)) {
-            store.delete(k);
-          }
-        });
-
-        // Step 3: import entries using the current hash
-        entries.forEach(entry => {
-          const oldKey = entry.key;
-          const parts = oldKey.split("/");
-          parts[2] = currentHash; // replace hash
-          const newKey = parts.join("/");
-
-          const val = entry.value;
-          let contents = val.contents;
-
-          // Rebuild Int8Array if needed
-          if (contents && typeof contents === "object" && !(contents instanceof Int8Array)) {
-            const idxs = Object.keys(contents).map(Number).sort((a, b) => a - b);
-            const arr = new Int8Array(idxs.length);
-            idxs.forEach(i => arr[i] = contents[i]);
-            contents = arr;
-          }
-
-          store.put(
-            {
-              timestamp: new Date(val.timestamp),
-              mode: val.mode,
-              contents: contents
-            },
-            newKey
-          );
-        });
-
-        tx.oncomplete = () => console.log("✔️ Import complete — refresh the page");
-        tx.onerror = err => console.error("❌ Transaction error:", err);
+        const transaction = db.transaction('FILE_DATA','readwrite');
+        const store = transaction.objectStore('FILE_DATA');
+        store.getAllKeys().onsuccess = keyEvent => {
+          const keys = keyEvent.target.result;
+          if (!keys.length) { console.error('No save database keys were found. Start a new game first.'); return; }
+          const currentHash = String(keys[0]).split('/')[2];
+          entries.forEach(entry => {
+            if (!entry || typeof entry.key !== 'string' || !entry.value) return;
+            const parts = entry.key.split('/');
+            if (parts.length > 2) parts[2] = currentHash;
+            let contents = entry.value.contents;
+            if (contents && typeof contents === 'object' && !(contents instanceof Int8Array)) {
+              const indexes = Object.keys(contents).map(Number).filter(Number.isFinite).sort((a,b)=>a-b);
+              const array = new Int8Array(indexes.length);
+              indexes.forEach(index => {array[index]=contents[index];});
+              contents = array;
+            }
+            store.put({timestamp:new Date(entry.value.timestamp),mode:entry.value.mode,contents},parts.join('/'));
+          });
+          transaction.oncomplete = () => console.log('Save import complete. Refresh Hollow Knight to load it.');
+          transaction.onerror = () => console.error('Save import failed:', transaction.error);
+        };
+        transaction.oncomplete = () => db.close();
       };
     };
+    reader.readAsText(file);
+    saveFile.value = '';
+  });
 
-    req.onerror = err => console.error("❌ DB open failed:", err);
-  };
-
-  reader.readAsText(file);
-};
-
-
-  </script>
+  async function bootGame() {
+    try {
+      setLoading('Downloading game files…','0.00 / 912.81 MiB');
+      appendTerminalLine('log','Hollow Knight loader started. Game files and cutscene resources are local.');
+      const [dataUrl,codeUrl] = await Promise.all([
+        fetchParts('Build/hktruffled.data',45),
+        fetchParts('Build/hktruffled.wasm',2)
+      ]);
+      setLoading('Preparing the local Unity runtime…','Game files downloaded. Initializing WebGL.');
+      loadingFill.style.width = '100%';
+      await loadScript('Build/hktruffled.loader.js');
+      if (typeof window.createUnityInstance !== 'function') throw new Error('The local Unity loader did not expose createUnityInstance.');
+      await window.createUnityInstance(canvas,{
+        dataUrl,
+        frameworkUrl:'Build/hktruffled.framework.js',
+        codeUrl:codeUrl,
+        streamingAssetsUrl:'StreamingAssets',
+        companyName:'Team Cherry',
+        productName:'Hollow Knight',
+        productVersion:'1.0'
+      },progress => {
+        if (Number.isFinite(progress) && progress >= 0) {
+          setLoading('Starting Hollow Knight…','Unity initialization ' + Math.round(progress*100) + '%');
+          loadingFill.style.width = (progress*100).toFixed(1) + '%';
+        }
+      });
+      setLoading('Hollow Knight is ready.','Press 1 at any time to open the developer terminal.');
+      appendTerminalLine('log','Unity game started successfully.');
+      window.setTimeout(() => {loadingScreen.remove();hint.classList.add('hidden');},350);
+    } catch (error) { showLoadError(error); }
+  }
+  bootGame();
+})();
+</script>
 </body>
 </html>
