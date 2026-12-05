@@ -35,38 +35,36 @@
     #loading-hint.hidden{opacity:0;pointer-events:none}
     .import-save-button{position:fixed;right:16px;top:16px;z-index:9000;padding:8px 13px;border:1px solid #77717c;background:rgba(14,14,19,.9);color:#e7e0d5;font:11px "Courier New",monospace;letter-spacing:.06em;cursor:pointer}
     .import-save-button:hover{background:#292832;border-color:#9bb2c4;color:#fff}
-    #terminal{display:none;position:fixed;z-index:10000;top:16px;right:16px;left:auto;width:min(340px,calc(100vw - 32px));height:min(220px,calc(100vh - 32px));min-width:240px;min-height:120px;resize:both;overflow:hidden;background:rgba(10,10,14,.94);border:1px solid #625d69;box-shadow:0 10px 30px rgba(0,0,0,.55);font:11px "Courier New",monospace;color:var(--log)}
-    #terminal-header{height:28px;display:flex;align-items:center;gap:8px;padding:0 8px;background:rgba(30,29,37,.96);border-bottom:1px solid #514c59;color:#e6e0d4;cursor:grab;user-select:none}
-    #terminal-header:active{cursor:grabbing}
-    .terminal-name{font-weight:bold;letter-spacing:.1em;font-size:10px}
-    .terminal-spacer{flex:1}
-    #terminal-settings{border:1px solid #66616e;background:#17171d;color:#d8d3ca;padding:4px 10px;font:11px "Courier New",monospace;letter-spacing:.05em;cursor:pointer}
-    #terminal-settings:hover{background:#2a2932;border-color:#92a7b8;color:#fff}
-    #terminal-output{height:calc(100% - 28px);overflow:auto;padding:7px 9px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
-    .terminal-line{color:var(--log);margin:0 0 3px}
-    .terminal-line.warn{color:var(--warn)}
-    .terminal-line.error{color:var(--error)}
+    #terminal{display:none;position:fixed;z-index:10000;top:16px;right:16px;width:min(340px,calc(100vw - 32px));height:220px;overflow:auto;background:rgba(0,0,0,.85);color:#eee;font:14px "EB Garamond",Georgia,serif;padding:10px}
+    #terminal-header{margin-bottom:8px;font:16px "EB Garamond",Georgia,serif}
+    
+    
+    
+    
+    
+    #terminal-output{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+    
+    
+    
     #settings-backdrop{display:none;position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.68);align-items:center;justify-content:center;padding:18px}
-    #terminal-settings-panel{width:min(470px,96vw);max-height:min(690px,94vh);overflow:auto;background:#111116;border:1px solid #77717d;box-shadow:0 18px 70px #000;color:#e5dfd4;font-family:"Courier New",monospace}
-    .settings-heading{padding:15px 17px 13px;border-bottom:1px solid #55515c;background:#1b1a22}
-    .settings-eyebrow{font-size:10px;letter-spacing:.2em;color:#8fa8bc;text-transform:uppercase}
-    .settings-title{font:20px Georgia,serif;letter-spacing:.06em;margin-top:5px;color:#f0eadf}
-    .settings-body{padding:16px 17px}
-    .settings-section{font-size:10px;letter-spacing:.17em;color:#9aafc1;text-transform:uppercase;margin:2px 0 12px;padding-bottom:6px;border-bottom:1px solid #37343d}
-    .setting-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:0 0 12px;color:#d4cfd0;font-size:12px}
+    
+    
+    
+    
+    
+    
+    
     .setting-row input[type=color]{width:48px;height:27px;padding:1px;border:1px solid #5d5863;background:#09090d;cursor:pointer}
     .setting-row input[type=range]{width:150px;accent-color:#9ab1c3}
-    #opacity-value{display:inline-block;min-width:38px;text-align:right;color:#9eaab5}
-    .settings-preview{border:1px solid #625d69;margin:15px 0 4px;padding:10px 11px;background:#0a0a0e}
-    .preview-caption{font-size:9px;letter-spacing:.17em;color:#9babb9;text-transform:uppercase;margin-bottom:8px}
-    .preview-line{font-size:11px;line-height:1.7}
-    .settings-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 17px;border-top:1px solid #494550;background:#17161d}
-    .settings-actions button{min-width:82px;padding:8px 12px;border:1px solid #686371;background:#24232b;color:#e3ddd2;font:11px "Courier New",monospace;letter-spacing:.05em;cursor:pointer}
-    .settings-actions button:hover{background:#34323d;border-color:#9aaebe}
-    .settings-actions button.primary{border-color:#8096a8;background:#28323b;color:#f4f1e9}
-    @media(max-width:520px){
-      #terminal{top:10px;right:10px;left:auto;width:min(320px,calc(100vw - 20px));height:min(200px,45vh)}
-      .loading-panel{padding:22px 18px}
+    
+    
+    
+    
+    
+    
+    
+    
+    @media(max-width:520px){.loading-panel{padding:22px 18px}
     }
   </style>
 </head>
@@ -81,49 +79,16 @@
       <div id="loading-error"></div>
     </div>
   </div>
-  <div id="loading-hint">Press 2 to open the console</div>
+  <div id="loading-hint">Press 1 for console · 2 for FPS</div>
   <div id="unity-mobile-warning">WebGL may not be supported on this device.</div>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <button id="import-save" class="import-save-button" type="button">Import Save</button>
   <input id="save-file" type="file" accept=".json,.txt,.dat,application/json" hidden>
 
   <section id="terminal" aria-label="Developer terminal">
-    <header id="terminal-header">
-      <span class="terminal-name">DEVELOPER TERMINAL</span>
-      <span class="terminal-spacer"></span>
-      <button id="fps-toggle" type="button" aria-pressed="false">FPS: OFF</button>
-    </header>
+    <header id="terminal-header">Hollow Knight console</header>
     <div id="terminal-output" role="log" aria-live="polite"></div>
   </section>
-
-  <div id="settings-backdrop">
-    <section id="terminal-settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <header class="settings-heading">
-        <div class="settings-eyebrow">Hallownest // Interface</div>
-        <div class="settings-title" id="settings-title">Terminal settings</div>
-      </header>
-      <div class="settings-body">
-        <div class="settings-section">Terminal surface</div>
-        <label class="setting-row">Panel color <input id="setting-bg" type="color" value="#0a0a0e"></label>
-        <label class="setting-row">Header color <input id="setting-header" type="color" value="#1e1d25"></label>
-        <label class="setting-row">Panel opacity <span><input id="setting-opacity" type="range" min="0.25" max="1" step="0.05" value="0.94"> <output id="opacity-value">94%</output></span></label>
-        <div class="settings-section" style="margin-top:17px">Message colors</div>
-        <label class="setting-row">Normal text <input id="setting-log" type="color" value="#d7d4ca"></label>
-        <label class="setting-row">Warnings <input id="setting-warn" type="color" value="#d8b56b"></label>
-        <label class="setting-row">Errors <input id="setting-error" type="color" value="#dc7777"></label>
-        <div class="settings-preview">
-          <div class="preview-caption">Live preview</div>
-          <div class="preview-line" id="preview-normal">[LOG] The lanterns are still burning.</div>
-          <div class="preview-line" id="preview-warn">[WARN] A path ahead is sealed.</div>
-          <div class="preview-line" id="preview-error">[ERROR] Failed to load a resource.</div>
-        </div>
-      </div>
-      <footer class="settings-actions">
-        <button id="settings-reset" type="button">Reset</button>
-        <button id="settings-close" class="primary" type="button">Close</button>
-      </footer>
-    </section>
-  </div>
 
 <script>
 (() => {
@@ -135,26 +100,22 @@
   const loadingError = document.getElementById('loading-error');
   const canvas = document.getElementById('unity-canvas');
   const terminal = document.getElementById('terminal');
-  const terminalHeader = document.getElementById('terminal-header');
   const terminalOutput = document.getElementById('terminal-output');
-  const fpsToggle = document.getElementById('fps-toggle');
-  let fpsEnabled = false, fpsFrames = 0, fpsLast = performance.now();
-  const fpsDisplay = document.createElement('div');
-  fpsDisplay.style.cssText = 'display:none;position:fixed;right:12px;bottom:12px;z-index:9999;padding:5px 8px;background:rgba(0,0,0,.65);border:1px solid rgba(220,220,220,.25);color:#eee;font:11px monospace;pointer-events:none';
+  let fpsEnabled=false, fpsFrames=0, fpsLast=performance.now();
+  const fpsDisplay=document.createElement('div');
+  fpsDisplay.style.cssText='display:none;position:fixed;top:12px;right:12px;z-index:10001;color:#fff;font:16px "EB Garamond",Georgia,serif';
   document.body.appendChild(fpsDisplay);
-  function fpsLoop(now) {
+  function fpsLoop(now){
     fpsFrames++;
-    if (now-fpsLast>=500) { if(fpsEnabled) fpsDisplay.textContent=Math.round(fpsFrames*1000/(now-fpsLast))+' FPS'; fpsFrames=0; fpsLast=now; }
+    if(now-fpsLast>=500){if(fpsEnabled)fpsDisplay.textContent=Math.round(fpsFrames*1000/(now-fpsLast))+' FPS';fpsFrames=0;fpsLast=now;}
     requestAnimationFrame(fpsLoop);
   }
   requestAnimationFrame(fpsLoop);
-  fpsToggle.addEventListener('click',()=>{fpsEnabled=!fpsEnabled;fpsToggle.textContent='FPS: '+(fpsEnabled?'ON':'OFF');fpsToggle.setAttribute('aria-pressed',String(fpsEnabled));fpsDisplay.style.display=fpsEnabled?'block':'none';});
+  function toggleTerminal(){terminal.style.display=terminal.style.display==='block'?'none':'block';if(terminal.style.display==='block')terminalOutput.scrollTop=terminalOutput.scrollHeight;}
+  function toggleFps(){fpsEnabled=!fpsEnabled;fpsDisplay.style.display=fpsEnabled?'block':'none';}
   const TOTAL_BYTES = 957147063;
   const MIB = 1024 * 1024;
   let downloadedBytes = 0;
-
-  const defaults = {bg:'#0a0a0e',header:'#1e1d25',opacity:0.94,log:'#d7d4ca',warn:'#d8b56b',error:'#dc7777'};
-  let terminalSettings = {...defaults};
 
   function setLoading(message, detail) {
     loadingText.textContent = message;
@@ -196,96 +157,11 @@
       appendTerminalLine(type, args.map(formatLogValue).join(' '));
     };
   });
-  function colorWithOpacity(hex, opacity) {
-    const value = String(hex).replace('#','');
-    return 'rgba(' + parseInt(value.slice(0,2),16) + ',' + parseInt(value.slice(2,4),16) + ',' + parseInt(value.slice(4,6),16) + ',' + opacity + ')';
-  }
-  function applyTerminalSettings() {
-    terminal.style.backgroundColor = colorWithOpacity(terminalSettings.bg, terminalSettings.opacity);
-    terminalHeader.style.backgroundColor = colorWithOpacity(terminalSettings.header, Math.min(1, terminalSettings.opacity + 0.04));
-    document.documentElement.style.setProperty('--log', terminalSettings.log);
-    document.documentElement.style.setProperty('--warn', terminalSettings.warn);
-    document.documentElement.style.setProperty('--error', terminalSettings.error);
-    [['normal','log'],['warn','warn'],['error','error']].forEach(([id,key]) => {
-      const preview = document.getElementById('preview-' + id);
-      preview.style.color = terminalSettings[key];
-      preview.style.backgroundColor = colorWithOpacity(terminalSettings.bg, terminalSettings.opacity);
-    });
-    document.getElementById('setting-bg').value = terminalSettings.bg;
-    document.getElementById('setting-header').value = terminalSettings.header;
-    document.getElementById('setting-opacity').value = terminalSettings.opacity;
-    document.getElementById('setting-log').value = terminalSettings.log;
-    document.getElementById('setting-warn').value = terminalSettings.warn;
-    document.getElementById('setting-error').value = terminalSettings.error;
-    document.getElementById('opacity-value').textContent = Math.round(terminalSettings.opacity * 100) + '%';
-  }
-  function saveTerminalSettings() {
-    try { localStorage.setItem('hollowKnightTerminalSettingsV2', JSON.stringify(terminalSettings)); }
-    catch (error) { console.warn('Could not save terminal settings:', error); }
-  }
-  function loadTerminalSettings() {
-    try {
-      const saved = JSON.parse(localStorage.getItem('hollowKnightTerminalSettingsV2') || 'null');
-      if (saved && typeof saved === 'object') terminalSettings = {...defaults,...saved};
-    } catch (error) { console.warn('Could not read saved terminal settings:', error); }
-    applyTerminalSettings();
-  }
-  function closeSettings() {
-    settingsBackdrop.style.display = 'none';
-    saveTerminalSettings();
-    settingsButton.focus();
-  }
-  function toggleTerminal() {
-    terminal.style.display = terminal.style.display === 'block' ? 'none' : 'block';
-    if (terminal.style.display === 'block') terminalOutput.scrollTop = terminalOutput.scrollHeight;
-  }
-  settingsButton.addEventListener('click', () => {
-    applyTerminalSettings();
-    settingsBackdrop.style.display = 'flex';
-    document.getElementById('settings-close').focus();
+  document.addEventListener('keydown',event=>{
+    if(event.repeat||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+    if(event.key==='1')toggleTerminal();
+    if(event.key==='2')toggleFps();
   });
-  document.getElementById('settings-close').addEventListener('click', closeSettings);
-  document.getElementById('settings-reset').addEventListener('click', () => {
-    terminalSettings = {...defaults};
-    applyTerminalSettings();
-    saveTerminalSettings();
-  });
-  settingsBackdrop.addEventListener('click', event => {
-    if (event.target === settingsBackdrop) closeSettings();
-  });
-  [['setting-bg','bg'],['setting-header','header'],['setting-log','log'],['setting-warn','warn'],['setting-error','error']].forEach(([id,key]) => {
-    document.getElementById(id).addEventListener('input', event => {
-      terminalSettings[key] = event.target.value;
-      applyTerminalSettings();
-      saveTerminalSettings();
-    });
-  });
-  document.getElementById('setting-opacity').addEventListener('input', event => {
-    terminalSettings.opacity = Number(event.target.value);
-    applyTerminalSettings();
-    saveTerminalSettings();
-  });
-  loadTerminalSettings();
-
-  document.addEventListener('keydown', event => {
-    if (event.key === '2' && !event.repeat && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) toggleTerminal();
-    else if (event.key === 'Escape' && settingsBackdrop.style.display === 'flex') closeSettings();
-  });
-  let dragState = null;
-  terminalHeader.addEventListener('pointerdown', event => {
-    if (event.target.closest('button')) return;
-    const rect = terminal.getBoundingClientRect();
-    dragState = {x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};
-    terminalHeader.setPointerCapture(event.pointerId);
-  });
-  terminalHeader.addEventListener('pointermove', event => {
-    if (!dragState) return;
-    terminal.style.left = Math.max(0,Math.min(window.innerWidth-120,dragState.left+event.clientX-dragState.x)) + 'px';
-    terminal.style.top = Math.max(0,Math.min(window.innerHeight-45,dragState.top+event.clientY-dragState.y)) + 'px';
-  });
-  terminalHeader.addEventListener('pointerup', () => {dragState=null;});
-  terminalHeader.addEventListener('pointercancel', () => {dragState=null;});
-
   const hint = document.getElementById('loading-hint');
   window.setTimeout(() => hint.classList.add('hidden'), 6500);
   document.getElementById('unity-mobile-warning').style.display = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ? 'block' : 'none';
@@ -405,7 +281,7 @@
           loadingFill.style.width = (progress*100).toFixed(1) + '%';
         }
       });
-      setLoading('Hollow Knight is ready.','Press 2 to open the console.');
+      setLoading('Hollow Knight is ready.','Press 1 for console · 2 for FPS.');
       appendTerminalLine('log','Unity game started successfully.');
       window.setTimeout(() => {loadingScreen.remove();hint.classList.add('hidden');},350);
     } catch (error) { showLoadError(error); }
