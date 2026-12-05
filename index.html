@@ -802,12 +802,13 @@
 
         // Download in small parallel batches to balance load speed and memory use.
         let totalLoadedBytes = 0;
-        const totalSizeMiB = 912.81;
+        const totalBytes = 957147063;
+        const totalSizeMiB = totalBytes / 1048576;
         let lastProgressUpdate = 0;
 
-        function updateLoadingProgress() {
+        function updateLoadingProgress(force = false) {
             const now = performance.now();
-            if (now - lastProgressUpdate < 100 && totalLoadedBytes < 957147063) return;
+            if (!force && now - lastProgressUpdate < 100) return;
             lastProgressUpdate = now;
             loadingText.textContent = `${(totalLoadedBytes / 1048576).toFixed(2)} MiB / ${totalSizeMiB.toFixed(2)} MiB`;
         }
@@ -851,7 +852,7 @@
             }
 
             await Promise.all(Array.from({length:workerCount}, () => worker()));
-            updateLoadingProgress();
+            updateLoadingProgress(true);
             return new Blob(parts, {type:'application/octet-stream'});
         }
 
